@@ -2,19 +2,15 @@
 
 /**
  * execute_cmd - Forks a child process and executes a command
- * @cmd: Command path to execute
+ * @args: Null-terminated array of command and arguments
  * @prog_name: Name of the shell program (argv[0]) for error messages
  *
  * Return: Nothing
  */
-void execute_cmd(char *cmd, char *prog_name)
+void execute_cmd(char **args, char *prog_name)
 {
 	pid_t pid;
 	int status;
-	char *argv[2];
-
-	argv[0] = cmd;
-	argv[1] = NULL;
 
 	pid = fork();
 	if (pid == -1)
@@ -24,7 +20,7 @@ void execute_cmd(char *cmd, char *prog_name)
 	}
 	if (pid == 0)
 	{
-		if (execve(cmd, argv, environ) == -1)
+		if (execve(args[0], args, environ) == -1)
 		{
 			perror(prog_name);
 			exit(EXIT_FAILURE);
@@ -37,7 +33,29 @@ void execute_cmd(char *cmd, char *prog_name)
 }
 
 /**
- * main - Simple UNIX command line interpreter (0.1)
+ * parse_line - Splits a command line into tokens (ignoring spaces/tabs)
+ * @line: Input line string
+ * @args: Array to store pointers to tokens
+ *
+ * Return: Number of tokens found
+ */
+int parse_line(char *line, char **args)
+{
+	int i = 0;
+	char *token;
+
+	token = strtok(line, " \t\r\n");
+	while (token != NULL && i < 1023)
+	{
+		args[i++] = token;
+		token = strtok(NULL, " \t\r\n");
+	}
+	args[i] = NULL;
+	return (i);
+}
+
+/**
+ * main - Simple UNIX command line interpreter
  * @argc: Argument count
  * @argv: Argument vector
  *
@@ -48,6 +66,7 @@ int main(int argc, char **argv)
 	char *line = NULL;
 	size_t len = 0;
 	ssize_t nread;
+	char *args[1024];
 
 	(void)argc;
 
@@ -64,13 +83,10 @@ int main(int argc, char **argv)
 			break;
 		}
 
-		if (nread > 0 && line[nread - 1] == '\n')
-			line[nread - 1] = '\0';
-
-		if (line[0] == '\0')
+		if (parse_line(line, args) == 0)
 			continue;
 
-		execute_cmd(line, argv[0]);
+		execute_cmd(args, argv[0]);
 	}
 
 	free(line);
