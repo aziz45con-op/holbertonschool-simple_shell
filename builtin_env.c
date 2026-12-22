@@ -14,7 +14,8 @@ int print_env(void)
 	while (environ[i])
 	{
 		len = strlen(environ[i]);
-		if (write(STDOUT_FILENO, environ[i], len) == -1 || write(STDOUT_FILENO, "\n", 1) == -1)
+		if (write(STDOUT_FILENO, environ[i], len) == -1 ||
+		    write(STDOUT_FILENO, "\n", 1) == -1)
 			return (-1);
 		i++;
 	}
