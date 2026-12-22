@@ -2,12 +2,13 @@
 
 /**
  * execute_cmd - Forks a child process and executes a command
+ * @path: Full path of the file to execute
  * @args: Null-terminated array of command and arguments
  * @prog_name: Name of the shell program (argv[0]) for error messages
  *
- * Return: Nothing
+ * Return: Exit status of the command
  */
-void execute_cmd(char **args, char *prog_name)
+int execute_cmd(char *path, char **args, char *prog_name)
 {
 	pid_t pid;
 	int status;
@@ -16,20 +17,47 @@ void execute_cmd(char **args, char *prog_name)
 	if (pid == -1)
 	{
 		perror(prog_name);
-		return;
+		return (EXIT_FAILURE);
 	}
 	if (pid == 0)
 	{
-		if (execve(args[0], args, environ) == -1)
-		{
-			perror(prog_name);
-			exit(EXIT_FAILURE);
-		}
+		execve(path, args, environ);
+		perror(prog_name);
+		_exit(126);
 	}
-	else
+	if (waitpid(pid, &status, 0) == -1)
 	{
-		wait(&status);
+		perror(prog_name);
+		return (EXIT_FAILURE);
 	}
+	if (WIFSIGNALED(status))
+		return (128 + WTERMSIG(status));
+	return (WEXITSTATUS(status));
+}
+
+/**
+ * run_cmd - Finds a command and runs it, fork is only called if it exists
+ * @args: Null-terminated array of command and arguments
+ * @prog_name: Name of the shell program (argv[0]) for error messages
+ * @line_no: Number of the current input line
+ *
+ * Return: Exit status of the command, 126 or 127 if it cannot be run
+ */
+int run_cmd(char **args, char *prog_name, unsigned int line_no)
+{
+	char *path;
+	int status;
+
+	path = find_command(args[0], &status);
+	if (path == NULL)
+	{
+		fprintf(stderr, "%s: %u: %s: %s\n", prog_name, line_no, args[0],
+			status == 126 ? "Permission denied" : "not found");
+		return (strchr(args[0], '/') == NULL ? 127 : status);
+	}
+	status = execute_cmd(path, args, prog_name);
+	free(path);
+	return (status);
 }
 
 /**
@@ -45,7 +73,7 @@ int parse_line(char *line, char **args)
 	char *token;
 
 	token = strtok(line, " \t\r\n");
-	while (token != NULL && i < 1023)
+	while (token != NULL && i < MAX_ARGS - 1)
 	{
 		args[i++] = token;
 		token = strtok(NULL, " \t\r\n");
@@ -59,14 +87,16 @@ int parse_line(char *line, char **args)
  * @argc: Argument count
  * @argv: Argument vector
  *
- * Return: Always 0 on success
+ * Return: Exit status of the last command
  */
 int main(int argc, char **argv)
 {
 	char *line = NULL;
 	size_t len = 0;
 	ssize_t nread;
-	char *args[1024];
+	char *args[MAX_ARGS];
+	unsigned int line_no = 0;
+	int status = 0;
 
 	(void)argc;
 
@@ -83,12 +113,13 @@ int main(int argc, char **argv)
 			break;
 		}
 
+		line_no++;
 		if (parse_line(line, args) == 0)
 			continue;
 
-		execute_cmd(args, argv[0]);
+		status = run_cmd(args, argv[0], line_no);
 	}
 
 	free(line);
-	return (0);
+	return (status);
 }
