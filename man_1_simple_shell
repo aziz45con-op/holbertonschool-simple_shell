@@ -1,0 +1,83 @@
+.TH HSH 1 "December 2026" "1.0" "Simple Shell manual"
+.SH NAME
+hsh \- simple UNIX command line interpreter
+.SH SYNOPSIS
+.B ./hsh
+.SH DESCRIPTION
+.B hsh
+is a simple command line interpreter that reads commands from the
+standard input and executes them. It was written in C as a Holberton
+School project and works like a minimal version of
+.BR sh (1).
+.PP
+Each line is split into words separated by spaces or tabs. The first
+word is the command and the others are its arguments.
+.PP
+If the command contains a slash, it is executed directly. Otherwise
+.B hsh
+looks for it in each directory listed in the
+.B PATH
+environment variable. If the command cannot be found, no new process
+is created and an error is printed.
+.SH MODES
+.TP
+.B Interactive mode
+When the standard input is a terminal,
+.B hsh
+displays the prompt
+.B #cisfun$
+and waits for a command. It exits when it reads end-of-file
+.RB ( Ctrl+D ).
+.TP
+.B Non-interactive mode
+When commands are piped in or read from a file,
+.B hsh
+runs them one line at a time without displaying a prompt, then exits.
+.SH BUILT-IN COMMANDS
+.TP
+.B env
+Prints the current environment, one variable per line.
+.SH EXIT STATUS
+.B hsh
+returns the exit status of the last command it executed.
+.TP
+.B 0
+Success, or no command was run.
+.TP
+.B 126
+The command was found but could not be executed.
+.TP
+.B 127
+The command was not found.
+.SH DIAGNOSTICS
+Errors are printed on the standard error in the same format as
+.BR sh (1):
+.PP
+.RS
+.I program_name\fB:\fP line_number\fB:\fP command\fB: not found\fR
+.RE
+.SH EXAMPLES
+.nf
+$ ./hsh
+#cisfun$ ls -l /tmp
+#cisfun$ /bin/pwd
+#cisfun$ env
+#cisfun$ (Ctrl+D)
+
+$ echo "ls -l" | ./hsh
+
+$ echo "qwerty" | ./hsh
+\&./hsh: 1: qwerty: not found
+.fi
+.SH SEE ALSO
+.BR sh (1),
+.BR bash (1),
+.BR execve (2),
+.BR fork (2),
+.BR wait (2)
+.SH BUGS
+No known bugs.
+.SH AUTHORS
+Abdulaziz Alotaibi <aziz13258@icloud.com>
+.br
+Mohammed Jumah Alanazi <Mohammedqja@gmail.com>
