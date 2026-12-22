@@ -35,6 +35,9 @@ When commands are piped in or read from a file,
 runs them one line at a time without displaying a prompt, then exits.
 .SH BUILT-IN COMMANDS
 .TP
+.B exit
+Exits the shell with the status of the last command executed.
+.TP
 .B env
 Prints the current environment, one variable per line.
 .SH EXIT STATUS
@@ -62,7 +65,7 @@ $ ./hsh
 #cisfun$ ls -l /tmp
 #cisfun$ /bin/pwd
 #cisfun$ env
-#cisfun$ (Ctrl+D)
+#cisfun$ exit
 
 $ echo "ls -l" | ./hsh
 

@@ -11,6 +11,7 @@ runs them, like a minimal version of `/bin/sh`.
 - Commands with arguments, separated by spaces or tabs
 - Searches the `PATH` to find commands, and does not call `fork` when the
   command does not exist
+- Built-in `exit`, which exits the shell
 - Built-in `env`, which prints the current environment
 - Exits on end-of-file (`Ctrl+D`)
 - Error messages in the same format as `sh`, using the program name

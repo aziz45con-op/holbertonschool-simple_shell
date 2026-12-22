@@ -119,6 +119,8 @@ int main(int argc, char **argv)
 		line_no++;
 		if (parse_line(line, args) == 0)
 			continue;
+		if (strcmp(args[0], "exit") == 0)
+			break;
 
 		status = run_cmd(args, argv[0], line_no);
 	}
