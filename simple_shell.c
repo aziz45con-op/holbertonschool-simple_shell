@@ -16,7 +16,7 @@ int execute_cmd(char *path, char **args, char *prog_name)
 	if (args && args[0] && strcmp(args[0], "env") == 0)
 	{
 		print_env();
-		continue;
+		return (0);
 	}
 	pid = fork();
 	if (pid == -1)

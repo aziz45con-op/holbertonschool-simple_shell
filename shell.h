@@ -25,4 +25,5 @@ char *join_path(const char *dir, size_t dir_len, const char *cmd);
 char *search_path(const char *cmd, int *status);
 char *find_command(const char *cmd, int *status);
 
+int print_env(void);
 #endif /* SHELL_H */
