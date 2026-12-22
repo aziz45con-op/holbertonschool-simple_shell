@@ -13,11 +13,6 @@ int execute_cmd(char *path, char **args, char *prog_name)
 	pid_t pid;
 	int status;
 
-	if (args && args[0] && strcmp(args[0], "env") == 0)
-	{
-		print_env();
-		return (0);
-	}
 	pid = fork();
 	if (pid == -1)
 	{
@@ -52,6 +47,9 @@ int run_cmd(char **args, char *prog_name, unsigned int line_no)
 {
 	char *path;
 	int status;
+
+	if (args[0] != NULL && strcmp(args[0], "env") == 0)
+		return (print_env() == -1 ? 1 : 0);
 
 	path = find_command(args[0], &status);
 	if (path == NULL)
