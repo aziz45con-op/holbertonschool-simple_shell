@@ -13,6 +13,11 @@ int execute_cmd(char *path, char **args, char *prog_name)
 	pid_t pid;
 	int status;
 
+	if (args && args[0] && strcmp(args[0], "env") == 0)
+	{
+		print_env();
+		continue;
+	}
 	pid = fork();
 	if (pid == -1)
 	{
